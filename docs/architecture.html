@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Схема AI Agents Lab</title>
-<meta name="claude:search" content="Краткое описание и схема веб-приложения AI Agents Lab: браузер, сервер FastAPI в Fly.io и три модуля агентов на LangChain, CrewAI и AutoGen, которые обращаются к Gemini API и читают товары и заказы из Shopify. Ссылки на сайт, репозиторий и файлы кода, пример запроса для каждой вкладки, две диаграммы и шаги запроса. Архитектурная схема, architecture diagram, как устроено приложение с ИИ-агентами.">
+<meta name="claude:search" content="Краткое описание и схема веб-приложения AI Agents Lab: браузер, сервер FastAPI в Fly.io и три модуля агентов на LangChain, CrewAI и AutoGen, которые обращаются к Gemini API и читают товары и заказы из Shopify. Зачем это нужно, таблица ручной проверки с примерами запросов, ссылки на сайт, репозиторий и код, две диаграммы и шаги запроса. Архитектурная схема, architecture diagram, как протестировать ИИ-агентов.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Unbounded:wght@600&display=swap" rel="stylesheet">
@@ -59,6 +59,15 @@
   ul.links span, .try { color: var(--muted); font-size: 14px; }
   .try { display: block; margin-top: 4px; }
   .try code { color: var(--ink); }
+  ul.plain { margin: 0; padding-left: 20px; max-width: 70ch; display: grid; gap: 8px; }
+  section { display: grid; gap: 12px; }
+  section > h2 { margin: 0; }
+  .scroll { overflow-x: auto; }
+  table { width: 100%; min-width: 620px; border-collapse: collapse; font-size: 15px; }
+  th, td { text-align: left; vertical-align: top; padding: 8px 14px 8px 0; border-bottom: 1px solid var(--line); }
+  thead th { color: var(--muted); font-weight: 500; font-size: 13px; }
+  tbody th { font-weight: 600; white-space: nowrap; }
+  tbody th small { display: block; font-weight: 400; font-size: 13px; color: var(--muted); }
 </style>
 </head>
 <body>
@@ -78,15 +87,36 @@
   </section>
 
   <section>
-    <h2>Что попробовать</h2>
-    <ol>
-      <li><b>Чат поддержки</b> · LangChain. Агент отвечает по данным магазина и помнит разговор.
-        <span class="try"><code>Where is my order #1006?</code> · <a href="https://github.com/kolac300/ai-agents-lab/blob/main/app/support.py">app/support.py</a></span></li>
-      <li><b>Промо-письмо</b> · CrewAI. Аналитик отбирает товары, копирайтер пишет письмо.
-        <span class="try">тег <code>Winter</code> · <a href="https://github.com/kolac300/ai-agents-lab/blob/main/app/promo.py">app/promo.py</a></span></li>
-      <li><b>Описание товара</b> · AutoGen. Автор пишет, редактор правит до одобрения.
-        <span class="try"><code>The Complete Snowboard</code> · <a href="https://github.com/kolac300/ai-agents-lab/blob/main/app/review.py">app/review.py</a></span></li>
-    </ol>
+    <h2>Зачем это</h2>
+    <ul class="plain">
+      <li>Ночью покупатель спрашивает, где его заказ. Агент сам смотрит заказ в магазине и отвечает за секунды.</li>
+      <li>Нужна рассылка. Агент берёт только товары в наличии и пишет письмо.</li>
+      <li>Новым товарам нужны описания. Один агент пишет, второй проверяет.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Как проверить руками</h2>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Вкладка</th><th>Что ввести</th><th>Что должно быть</th></tr></thead>
+        <tbody>
+          <tr><th rowspan="4" scope="rowgroup">Support chat<small>LangChain · <a href="https://github.com/kolac300/ai-agents-lab/blob/main/app/support.py">support.py</a></small></th>
+            <td><code>Where is my order #1006?</code></td><td>Строка «calls a tool», затем статус заказа</td></tr>
+          <tr><td><code>And what was in it?</code></td><td>Отвечает без номера: помнит разговор</td></tr>
+          <tr><td><code>Where is my order #9999?</code></td><td>«Не найден», без выдумок</td></tr>
+          <tr><td><code>Есть сноуборды дешевле 700 долларов?</code></td><td>Ответ по-русски с ценами из каталога</td></tr>
+          <tr><th scope="rowgroup">Promo email<small>CrewAI · <a href="https://github.com/kolac300/ai-agents-lab/blob/main/app/promo.py">promo.py</a></small></th>
+            <td>тег <code>Winter</code>, тон <code>playful</code></td><td>В письме только товары с остатком больше нуля</td></tr>
+          <tr><th scope="rowgroup">Product copy<small>AutoGen · <a href="https://github.com/kolac300/ai-agents-lab/blob/main/app/review.py">review.py</a></small></th>
+            <td><code>The Complete Snowboard</code>, 50 слов</td><td>Автор и редактор по очереди, в конце «Approved by the critic»</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="plain">
+      <li><b>Данные живые?</b> Поменяйте цену товара или отметьте заказ отправленным в админке Shopify, нажмите New chat и спросите снова. Ответ изменится.</li>
+      <li><b>Ограничения.</b> Агент только читает магазин. Лимит модели: 15 запросов в минуту, при ошибке 429 подождите минуту. В описаниях автор иногда придумывает характеристики.</li>
+    </ul>
   </section>
 
   <figure>
