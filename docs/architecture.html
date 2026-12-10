@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Схема AI Agents Lab</title>
-<meta name="claude:search" content="Схема работы веб-приложения AI Agents Lab: браузер, сервер FastAPI в Fly.io и три модуля агентов на LangChain, CrewAI и AutoGen, которые обращаются к Gemini API и читают товары и заказы из Shopify. Короткое описание того, что делает приложение, две диаграммы и список шагов запроса. Архитектурная схема, architecture diagram, как устроено приложение с ИИ-агентами.">
+<meta name="claude:search" content="Краткое описание и схема веб-приложения AI Agents Lab: браузер, сервер FastAPI в Fly.io и три модуля агентов на LangChain, CrewAI и AutoGen, которые обращаются к Gemini API и читают товары и заказы из Shopify. Ссылки на сайт, репозиторий и файлы кода, пример запроса для каждой вкладки, две диаграммы и шаги запроса. Архитектурная схема, architecture diagram, как устроено приложение с ИИ-агентами.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Unbounded:wght@600&display=swap" rel="stylesheet">
@@ -12,7 +12,7 @@
   /* Layout: one reading column; diagrams are the widest elements and scroll sideways on a phone. */
   :root {
     --bg: #f3f5f7; --panel: #ffffff; --ink: #18212b; --muted: #5d6977; --line: #d5dbe2;
-    --lc: #0f7a6c; --crew: #b4530a; --ag: #5b4bd6;
+    --lc: #0f7a6c; --link: #1c58c7; --crew: #b4530a; --ag: #5b4bd6;
     --display: "Unbounded", "Golos Text", system-ui, sans-serif;
     --body: "Golos Text", system-ui, "Segoe UI", sans-serif;
     --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
@@ -21,13 +21,13 @@
     :root:not([data-theme="light"]) {
       color-scheme: dark;
       --bg: #12161b; --panel: #1a2027; --ink: #e7ebef; --muted: #97a3b0; --line: #2e3742;
-      --lc: #4fd1bd; --crew: #f0a35e; --ag: #a79bff;
+      --lc: #4fd1bd; --link: #86b4ff; --crew: #f0a35e; --ag: #a79bff;
     }
   }
   :root[data-theme="dark"] {
     color-scheme: dark;
     --bg: #12161b; --panel: #1a2027; --ink: #e7ebef; --muted: #97a3b0; --line: #2e3742;
-    --lc: #4fd1bd; --crew: #f0a35e; --ag: #a79bff;
+    --lc: #4fd1bd; --link: #86b4ff; --crew: #f0a35e; --ag: #a79bff;
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 var(--body); }
@@ -51,21 +51,41 @@
   .lcT { fill: var(--lc); } .crewT { fill: var(--crew); } .agT { fill: var(--ag); }
   ol { margin: 0; padding-left: 22px; max-width: 70ch; display: grid; gap: 8px; }
   code { font: 500 14px var(--mono); }
+  a { color: var(--link); text-underline-offset: 2px; }
+  a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; border-radius: 2px; }
+  ul.links { list-style: none; margin: 0; padding: 0; max-width: 70ch; display: grid; gap: 10px; }
+  ul.links li { display: grid; gap: 2px; }
+  ul.links a { font: 500 15px var(--mono); overflow-wrap: anywhere; }
+  ul.links span, .try { color: var(--muted); font-size: 14px; }
+  .try { display: block; margin-top: 4px; }
+  .try code { color: var(--ink); }
 </style>
 </head>
 <body>
 <main>
   <header>
     <h1>Как устроено приложение AI Agents Lab</h1>
-    <p class="lead">Сайт, на котором ИИ-агенты работают с настоящим Shopify-магазином: отвечают про заказы, пишут промо-письма и описания товаров. Каждый их шаг виден на странице.</p>
+    <p class="lead">ИИ-агенты работают с настоящим Shopify-магазином. Каждый их шаг виден на странице.</p>
   </header>
 
   <section>
-    <h2>Что оно делает</h2>
+    <h2>Ссылки</h2>
+    <ul class="links">
+      <li><a href="https://ai-agents-lab.fly.dev">ai-agents-lab.fly.dev</a><span>сайт. Логин любой, пароль у владельца.</span></li>
+      <li><a href="https://ai-agents-lab.fly.dev/api/catalog">/api/catalog</a><span>данные магазина, которые видят агенты.</span></li>
+      <li><a href="https://github.com/kolac300/ai-agents-lab">github.com/kolac300/ai-agents-lab</a><span>код.</span></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Что попробовать</h2>
     <ol>
-      <li><b>Чат поддержки.</b> Вы спрашиваете про заказ или товар, агент сам ищет ответ в магазине и помнит разговор.</li>
-      <li><b>Промо-письмо.</b> Вы выбираете тег и тон. Аналитик отбирает товары в наличии, копирайтер пишет по ним письмо.</li>
-      <li><b>Описание товара.</b> Вы выбираете товар. Автор пишет текст, редактор возвращает его на доработку, пока не одобрит.</li>
+      <li><b>Чат поддержки</b> · LangChain. Агент отвечает по данным магазина и помнит разговор.
+        <span class="try"><code>Where is my order #1006?</code> · <a href="https://github.com/kolac300/ai-agents-lab/blob/main/app/support.py">app/support.py</a></span></li>
+      <li><b>Промо-письмо</b> · CrewAI. Аналитик отбирает товары, копирайтер пишет письмо.
+        <span class="try">тег <code>Winter</code> · <a href="https://github.com/kolac300/ai-agents-lab/blob/main/app/promo.py">app/promo.py</a></span></li>
+      <li><b>Описание товара</b> · AutoGen. Автор пишет, редактор правит до одобрения.
+        <span class="try"><code>The Complete Snowboard</code> · <a href="https://github.com/kolac300/ai-agents-lab/blob/main/app/review.py">app/review.py</a></span></li>
     </ol>
   </section>
 
@@ -142,7 +162,7 @@
         <text class="s" x="1010" y="334" text-anchor="middle">только чтение</text>
       </svg>
     </div>
-    <figcaption>Всё внутри пунктира работает на одном сервере. Наружу он ходит в два места: в Gemini за решением, что делать дальше, и в Shopify за данными. Модель сама в магазин не ходит: она только просит вызвать функцию, а вызывает её код и возвращает результат модели.</figcaption>
+    <figcaption>Модель сама в магазин не ходит: она просит вызвать функцию, а вызывает её код.</figcaption>
   </figure>
 
   <figure>
@@ -224,18 +244,17 @@
         <text class="s" x="480" y="412" text-anchor="middle">каталог</text>
       </svg>
     </div>
-    <figcaption>Разница в том, кто управляет ходом работы. В LangChain один агент сам решает, сколько раз вызвать инструменты. В CrewAI этапы и их порядок заданы в коде. В AutoGen два агента переписываются, пока критик не ответит APPROVE или не кончится лимит в 8 сообщений.</figcaption>
+    <figcaption>Разница в том, кто управляет ходом работы: в LangChain сам агент, в CrewAI порядок задан в коде, в AutoGen агенты договариваются между собой.</figcaption>
   </figure>
 
   <section>
-    <h2>Что происходит после нажатия кнопки</h2>
+    <h2>Шаги запроса</h2>
     <ol>
-      <li>Страница отправляет <code>POST</code> на один из адресов: <code>/api/support</code>, <code>/api/promo</code> или <code>/api/review</code>.</li>
-      <li>FastAPI проверяет пароль и данные запроса, затем запускает нужный модуль.</li>
-      <li>Модуль отправляет в Gemini промпт и описание двух функций: поиск товаров и статус заказа.</li>
-      <li>Если модель просит функцию, модуль вызывает её в <code>shop.py</code>. Та получает токен Shopify, делает запрос к магазину и возвращает короткий текст. Имена, адреса и почта покупателей не запрашиваются.</li>
-      <li>Результат уходит обратно модели. Так повторяется, пока модель не ответит текстом.</li>
-      <li>Каждый шаг (вызов функции, её результат, сообщение агента) сразу уходит в браузер отдельной строкой JSON, и страница дописывает его в ленту.</li>
+      <li>Страница <a href="https://github.com/kolac300/ai-agents-lab/blob/main/app/static/index.html">index.html</a> шлёт <code>POST /api/…</code>.</li>
+      <li><a href="https://github.com/kolac300/ai-agents-lab/blob/main/app/main.py">app/main.py</a> проверяет пароль и запускает сценарий.</li>
+      <li>Сценарий спрашивает модель через <a href="https://github.com/kolac300/ai-agents-lab/blob/main/app/llm.py">app/llm.py</a>.</li>
+      <li>Модель просит функцию, её выполняет <a href="https://github.com/kolac300/ai-agents-lab/blob/main/shop.py">shop.py</a> и читает Shopify.</li>
+      <li>Каждый шаг сразу уходит в браузер.</li>
     </ol>
   </section>
 </main>
