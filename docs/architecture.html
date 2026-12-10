@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Схема AI Agents Lab</title>
-<meta name="claude:search" content="Схема работы учебного веб-приложения AI Agents Lab: браузер, сервер FastAPI и три модуля агентов на LangChain, CrewAI и AutoGen, которые обращаются к Claude API и к данным магазина. Две диаграммы и короткий список шагов запроса. Архитектурная схема, architecture diagram, как устроено приложение с ИИ-агентами.">
+<meta name="claude:search" content="Схема работы учебного веб-приложения AI Agents Lab: браузер, сервер FastAPI и три модуля агентов на LangChain, CrewAI и AutoGen, которые обращаются к API модели (Gemini или Claude) и к данным магазина. Две диаграммы и короткий список шагов запроса. Архитектурная схема, architecture diagram, как устроено приложение с ИИ-агентами.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Unbounded:wght@600&display=swap" rel="stylesheet">
@@ -63,7 +63,7 @@
   <figure>
     <h2>Путь запроса</h2>
     <div class="frame">
-      <svg viewBox="0 0 970 370" role="img" aria-label="Браузер отправляет запрос в FastAPI, тот передаёт его одному из трёх модулей агентов, а модули обращаются к Claude API и к данным магазина.">
+      <svg viewBox="0 0 970 370" role="img" aria-label="Браузер отправляет запрос в FastAPI, тот передаёт его одному из трёх модулей агентов, а модули обращаются к API модели (Gemini или Claude) и к данным магазина.">
         <defs>
           <marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="currentColor"/></marker>
         </defs>
@@ -110,9 +110,10 @@
         <line class="ar" x1="730" y1="105" x2="830" y2="105" marker-end="url(#a1)"/>
         <text class="s" x="780" y="96" text-anchor="middle">промпт</text>
         <rect class="bx" x="830" y="60" width="124" height="90" rx="8"/>
-        <text class="t" x="892" y="94" text-anchor="middle">Claude API</text>
-        <text class="s" x="892" y="114" text-anchor="middle">модель решает,</text>
-        <text class="s" x="892" y="130" text-anchor="middle">что делать</text>
+        <text class="t" x="892" y="88" text-anchor="middle">API модели</text>
+        <text class="m" x="892" y="104" text-anchor="middle">Gemini / Claude</text>
+        <text class="s" x="892" y="122" text-anchor="middle">модель решает,</text>
+        <text class="s" x="892" y="138" text-anchor="middle">что делать</text>
 
         <line class="ar" x1="730" y1="265" x2="830" y2="265" marker-end="url(#a1)"/>
         <text class="s" x="780" y="256" text-anchor="middle">вызов функции</text>

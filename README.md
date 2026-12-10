@@ -14,6 +14,9 @@ The agents read the store through two functions in [shop.py](shop.py): `search_p
 `get_order_status`. They work on built-in demo data, or on a real Shopify store through the Admin API
 (read-only: products and orders, no customer names, emails or addresses).
 
+Live demo: https://ai-agents-lab.fly.dev (behind a password; the machine sleeps when idle, so the first
+page load takes a few seconds).
+
 How a request travels through the app is drawn in [docs/architecture.html](docs/architecture.html)
 (the same page opens in the app under "How it works").
 
@@ -41,6 +44,19 @@ Everything is set in `.env`; [.env.example](.env.example) explains each line.
   (level 1), install it on the store, and put the store domain, client ID and client secret into `.env`.
 - **Password.** Set `APP_PASSWORD` before you put the app on the internet. The browser then asks for a
   login and password; any login works, only the password is checked.
+
+## Deploy to Fly.io
+
+The repository has a [Dockerfile](Dockerfile) and a [fly.toml](fly.toml) for one small machine that sleeps
+while nobody uses it and wakes on the first request.
+
+```
+fly apps create <your-app-name>          # and put the same name into fly.toml
+fly secrets set GEMINI_API_KEY=... APP_PASSWORD=...
+fly deploy --ha=false
+```
+
+Add `SHOPIFY_STORE`, `SHOPIFY_CLIENT_ID` and `SHOPIFY_CLIENT_SECRET` to the secrets to use a real store.
 
 ## Files
 
