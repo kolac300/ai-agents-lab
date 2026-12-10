@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Схема AI Agents Lab</title>
-<meta name="claude:search" content="Схема работы учебного веб-приложения AI Agents Lab: браузер, сервер FastAPI и три модуля агентов на LangChain, CrewAI и AutoGen, которые обращаются к API модели (Gemini или Claude) и к данным магазина. Две диаграммы и короткий список шагов запроса. Архитектурная схема, architecture diagram, как устроено приложение с ИИ-агентами.">
+<meta name="claude:search" content="Схема работы веб-приложения AI Agents Lab: браузер, сервер FastAPI в Fly.io и три модуля агентов на LangChain, CrewAI и AutoGen, которые обращаются к Gemini API и читают товары и заказы из Shopify. Короткое описание того, что делает приложение, две диаграммы и список шагов запроса. Архитектурная схема, architecture diagram, как устроено приложение с ИИ-агентами.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Unbounded:wght@600&display=swap" rel="stylesheet">
@@ -57,73 +57,92 @@
 <main>
   <header>
     <h1>Как устроено приложение AI Agents Lab</h1>
-    <p class="lead">Один магазин и три сценария. Каждый сценарий написан на своём фреймворке, но все они ходят в одну модель и в одни и те же данные.</p>
+    <p class="lead">Сайт, на котором ИИ-агенты работают с настоящим Shopify-магазином: отвечают про заказы, пишут промо-письма и описания товаров. Каждый их шаг виден на странице.</p>
   </header>
+
+  <section>
+    <h2>Что оно делает</h2>
+    <ol>
+      <li><b>Чат поддержки.</b> Вы спрашиваете про заказ или товар, агент сам ищет ответ в магазине и помнит разговор.</li>
+      <li><b>Промо-письмо.</b> Вы выбираете тег и тон. Аналитик отбирает товары в наличии, копирайтер пишет по ним письмо.</li>
+      <li><b>Описание товара.</b> Вы выбираете товар. Автор пишет текст, редактор возвращает его на доработку, пока не одобрит.</li>
+    </ol>
+  </section>
 
   <figure>
     <h2>Путь запроса</h2>
     <div class="frame">
-      <svg viewBox="0 0 970 370" role="img" aria-label="Браузер отправляет запрос в FastAPI, тот передаёт его одному из трёх модулей агентов, а модули обращаются к API модели (Gemini или Claude) и к данным магазина.">
+      <svg viewBox="0 0 1106 392" role="img" aria-label="Браузер отправляет запрос на сервер в Fly.io. Там FastAPI передаёт его одному из трёх модулей агентов. Модули отправляют промпт в Gemini API и вызывают функции shop.py, которые читают товары и заказы из Shopify.">
         <defs>
           <marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="currentColor"/></marker>
         </defs>
 
-        <rect class="bx" x="16" y="130" width="150" height="110" rx="8"/>
-        <text class="t" x="91" y="170" text-anchor="middle">Браузер</text>
-        <text class="m" x="91" y="191" text-anchor="middle">index.html</text>
-        <text class="s" x="91" y="211" text-anchor="middle">три вкладки</text>
+        <rect class="bx" x="10" y="150" width="120" height="110" rx="8"/>
+        <text class="t" x="70" y="188" text-anchor="middle">Браузер</text>
+        <text class="m" x="70" y="209" text-anchor="middle">index.html</text>
+        <text class="s" x="70" y="229" text-anchor="middle">три вкладки</text>
 
-        <line class="ar" x1="166" y1="165" x2="262" y2="165" marker-end="url(#a1)"/>
-        <text class="m" x="214" y="156" text-anchor="middle">POST /api/…</text>
-        <line class="ar" x1="262" y1="208" x2="166" y2="208" marker-end="url(#a1)"/>
-        <text class="s" x="214" y="227" text-anchor="middle">поток шагов</text>
+        <line class="ar" x1="130" y1="185" x2="250" y2="185" marker-end="url(#a1)"/>
+        <text class="m" x="180" y="176" text-anchor="middle">POST /api/…</text>
+        <line class="ar" x1="250" y1="228" x2="130" y2="228" marker-end="url(#a1)"/>
+        <text class="s" x="180" y="247" text-anchor="middle">шаги агентов</text>
 
-        <rect class="bx" x="262" y="130" width="150" height="110" rx="8"/>
-        <text class="t" x="337" y="170" text-anchor="middle">FastAPI</text>
-        <text class="m" x="337" y="191" text-anchor="middle">app/main.py</text>
-        <text class="s" x="337" y="211" text-anchor="middle">проверка и стрим</text>
+        <rect class="tool" x="230" y="10" width="637" height="370" rx="10"/>
+        <text class="s" x="246" y="32">Сервер в Fly.io · одна машина, засыпает без посетителей</text>
 
-        <polyline class="ar" points="412,185 456,185 456,70 500,70" marker-end="url(#a1)"/>
-        <line class="ar" x1="412" y1="185" x2="500" y2="185" marker-end="url(#a1)"/>
-        <polyline class="ar" points="412,185 456,185 456,300 500,300" marker-end="url(#a1)"/>
+        <rect class="bx" x="250" y="150" width="140" height="110" rx="8"/>
+        <text class="t" x="320" y="188" text-anchor="middle">FastAPI</text>
+        <text class="m" x="320" y="209" text-anchor="middle">app/main.py</text>
+        <text class="s" x="320" y="229" text-anchor="middle">пароль и стрим</text>
 
-        <rect class="bx lc" x="500" y="30" width="190" height="80" rx="8"/>
-        <text class="t" x="595" y="58" text-anchor="middle">Чат поддержки</text>
-        <text class="s lcT" x="595" y="77" text-anchor="middle">LangChain</text>
-        <text class="m" x="595" y="96" text-anchor="middle">app/support.py</text>
+        <polyline class="ar" points="390,205 425,205 425,90 460,90" marker-end="url(#a1)"/>
+        <line class="ar" x1="390" y1="205" x2="460" y2="205" marker-end="url(#a1)"/>
+        <polyline class="ar" points="390,205 425,205 425,320 460,320" marker-end="url(#a1)"/>
 
-        <rect class="bx crew" x="500" y="145" width="190" height="80" rx="8"/>
-        <text class="t" x="595" y="173" text-anchor="middle">Промо-письмо</text>
-        <text class="s crewT" x="595" y="192" text-anchor="middle">CrewAI</text>
-        <text class="m" x="595" y="211" text-anchor="middle">app/promo.py</text>
+        <rect class="bx lc" x="460" y="52" width="170" height="76" rx="8"/>
+        <text class="t" x="545" y="79" text-anchor="middle">Чат поддержки</text>
+        <text class="s lcT" x="545" y="97" text-anchor="middle">LangChain</text>
+        <text class="m" x="545" y="115" text-anchor="middle">app/support.py</text>
 
-        <rect class="bx ag" x="500" y="260" width="190" height="80" rx="8"/>
-        <text class="t" x="595" y="288" text-anchor="middle">Описание товара</text>
-        <text class="s agT" x="595" y="307" text-anchor="middle">AutoGen</text>
-        <text class="m" x="595" y="326" text-anchor="middle">app/review.py</text>
+        <rect class="bx crew" x="460" y="167" width="170" height="76" rx="8"/>
+        <text class="t" x="545" y="194" text-anchor="middle">Промо-письмо</text>
+        <text class="s crewT" x="545" y="212" text-anchor="middle">CrewAI</text>
+        <text class="m" x="545" y="230" text-anchor="middle">app/promo.py</text>
 
-        <line class="ar" x1="690" y1="70" x2="730" y2="70"/>
-        <line class="ar" x1="690" y1="185" x2="730" y2="185"/>
-        <line class="ar" x1="690" y1="300" x2="730" y2="300"/>
-        <line class="ar" x1="730" y1="70" x2="730" y2="300"/>
+        <rect class="bx ag" x="460" y="282" width="170" height="76" rx="8"/>
+        <text class="t" x="545" y="309" text-anchor="middle">Описание товара</text>
+        <text class="s agT" x="545" y="327" text-anchor="middle">AutoGen</text>
+        <text class="m" x="545" y="345" text-anchor="middle">app/review.py</text>
 
-        <line class="ar" x1="730" y1="105" x2="830" y2="105" marker-end="url(#a1)"/>
-        <text class="s" x="780" y="96" text-anchor="middle">промпт</text>
-        <rect class="bx" x="830" y="60" width="124" height="90" rx="8"/>
-        <text class="t" x="892" y="88" text-anchor="middle">API модели</text>
-        <text class="m" x="892" y="104" text-anchor="middle">Gemini / Claude</text>
-        <text class="s" x="892" y="122" text-anchor="middle">модель решает,</text>
-        <text class="s" x="892" y="138" text-anchor="middle">что делать</text>
+        <line class="ar" x1="630" y1="90" x2="656" y2="90"/>
+        <line class="ar" x1="630" y1="205" x2="656" y2="205"/>
+        <line class="ar" x1="630" y1="320" x2="656" y2="320"/>
+        <line class="ar" x1="656" y1="90" x2="656" y2="320"/>
 
-        <line class="ar" x1="730" y1="265" x2="830" y2="265" marker-end="url(#a1)"/>
-        <text class="s" x="780" y="256" text-anchor="middle">вызов функции</text>
-        <rect class="bx" x="830" y="220" width="124" height="90" rx="8"/>
-        <text class="t" x="892" y="254" text-anchor="middle">Инструменты</text>
-        <text class="m" x="892" y="274" text-anchor="middle">shop.py</text>
-        <text class="s" x="892" y="292" text-anchor="middle">каталог и заказы</text>
+        <line class="ar" x1="656" y1="120" x2="930" y2="120" marker-end="url(#a1)"/>
+        <text class="s" x="760" y="111" text-anchor="middle">промпт и история</text>
+        <rect class="bx" x="930" y="75" width="160" height="90" rx="8"/>
+        <text class="t" x="1010" y="103" text-anchor="middle">Gemini API</text>
+        <text class="m" x="1010" y="121" text-anchor="middle">Google, бесплатно</text>
+        <text class="s" x="1010" y="139" text-anchor="middle">решает, что делать</text>
+
+        <line class="ar" x1="656" y1="300" x2="760" y2="300" marker-end="url(#a1)"/>
+        <text class="s" x="708" y="291" text-anchor="middle">вызов функции</text>
+        <rect class="bx" x="760" y="262" width="100" height="76" rx="8"/>
+        <text class="t" x="810" y="289" text-anchor="middle">Инструменты</text>
+        <text class="m" x="810" y="307" text-anchor="middle">shop.py</text>
+        <text class="s" x="810" y="325" text-anchor="middle">2 функции</text>
+
+        <line class="ar" x1="860" y1="300" x2="930" y2="300" marker-end="url(#a1)"/>
+        <text class="m" x="900" y="291" text-anchor="middle">GraphQL</text>
+        <rect class="bx" x="930" y="255" width="160" height="90" rx="8"/>
+        <text class="t" x="1010" y="283" text-anchor="middle">Shopify Admin API</text>
+        <text class="m" x="1010" y="301" text-anchor="middle">магазин App Test</text>
+        <text class="s" x="1010" y="319" text-anchor="middle">товары и заказы,</text>
+        <text class="s" x="1010" y="334" text-anchor="middle">только чтение</text>
       </svg>
     </div>
-    <figcaption>Браузер шлёт запрос, сервер выбирает модуль по адресу и возвращает шаги агентов по мере их появления. Модель сама ничего не выполняет: она только просит вызвать функцию, а вызывает её код модуля и отдаёт результат обратно модели.</figcaption>
+    <figcaption>Всё внутри пунктира работает на одном сервере. Наружу он ходит в два места: в Gemini за решением, что делать дальше, и в Shopify за данными. Модель сама в магазин не ходит: она только просит вызвать функцию, а вызывает её код и возвращает результат модели.</figcaption>
   </figure>
 
   <figure>
@@ -212,9 +231,10 @@
     <h2>Что происходит после нажатия кнопки</h2>
     <ol>
       <li>Страница отправляет <code>POST</code> на один из адресов: <code>/api/support</code>, <code>/api/promo</code> или <code>/api/review</code>.</li>
-      <li>FastAPI проверяет данные запроса и наличие ключа, затем запускает нужный модуль.</li>
-      <li>Модуль отправляет модели промпт и описание доступных функций.</li>
-      <li>Если модель просит функцию, модуль вызывает её в <code>shop.py</code> и возвращает результат модели. Так повторяется, пока модель не ответит текстом.</li>
+      <li>FastAPI проверяет пароль и данные запроса, затем запускает нужный модуль.</li>
+      <li>Модуль отправляет в Gemini промпт и описание двух функций: поиск товаров и статус заказа.</li>
+      <li>Если модель просит функцию, модуль вызывает её в <code>shop.py</code>. Та получает токен Shopify, делает запрос к магазину и возвращает короткий текст. Имена, адреса и почта покупателей не запрашиваются.</li>
+      <li>Результат уходит обратно модели. Так повторяется, пока модель не ответит текстом.</li>
       <li>Каждый шаг (вызов функции, её результат, сообщение агента) сразу уходит в браузер отдельной строкой JSON, и страница дописывает его в ленту.</li>
     </ol>
   </section>
