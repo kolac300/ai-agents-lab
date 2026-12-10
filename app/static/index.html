@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Agents Lab</title>
+<style>
+  :root {
+    --bg: #f6f5f1; --panel: #ffffff; --ink: #1d1c1a; --muted: #6b6860; --line: #e2dfd6;
+    --accent: #1f5f4a; --accent-ink: #ffffff; --soft: #edf3ef; --warn: #a23b2a; --warn-bg: #fbeeeb;
+    --mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #151614; --panel: #1e201d; --ink: #ecebe6; --muted: #9a988f; --line: #32352f;
+      --accent: #6fc3a2; --accent-ink: #10201a; --soft: #232b26; --warn: #f0907f; --warn-bg: #33201c;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, "Segoe UI", sans-serif; }
+  header { padding: 20px 28px 0; }
+  h1 { margin: 0; font-size: 20px; }
+  header p { margin: 2px 0 0; color: var(--muted); }
+  header a { color: var(--accent); }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; padding: 20px 28px 40px; align-items: start; }
+  @media (max-width: 900px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+  .tab { border: 1px solid var(--line); background: transparent; color: var(--ink); padding: 8px 14px; border-radius: 8px; cursor: pointer; font: inherit; text-align: left; }
+  .tab small { display: block; color: var(--muted); font-size: 12px; }
+  .tab[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .tab[aria-selected="true"] small { color: inherit; opacity: .8; }
+  .panel[hidden] { display: none; }
+  .panel > p { margin: 0 0 14px; color: var(--muted); }
+  form { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; }
+  label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
+  input, select { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; min-width: 0; }
+  input[type="text"] { flex: 1 1 260px; }
+  input[type="number"] { width: 90px; }
+  button.go, button.ghost { font: inherit; border-radius: 8px; padding: 8px 16px; cursor: pointer; }
+  button.go { background: var(--accent); color: var(--accent-ink); border: 1px solid var(--accent); font-weight: 600; }
+  button.ghost { background: transparent; color: var(--muted); border: 1px solid var(--line); }
+  button:disabled { opacity: .55; cursor: progress; }
+  .log { margin-top: 16px; display: grid; gap: 8px; }
+  .row { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; overflow-wrap: anywhere; }
+  .row .who { font-size: 12px; font-weight: 600; letter-spacing: .03em; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
+  .row .text { white-space: pre-wrap; }
+  .row.user { background: var(--soft); }
+  .row.tool { font-family: var(--mono); font-size: 13px; color: var(--muted); border-style: dashed; }
+  .row.tool .text { max-height: 140px; overflow: auto; }
+  .row.final { border-color: var(--accent); border-width: 2px; }
+  .row.final .who { color: var(--accent); }
+  .row.error { background: var(--warn-bg); border-color: var(--warn); color: var(--warn); }
+  .row.status { border: 0; padding: 2px 0; color: var(--muted); font-size: 13px; }
+  aside h2 { margin: 0 0 8px; font-size: 14px; }
+  aside h2:not(:first-child) { margin-top: 18px; }
+  aside p { margin: 0 0 10px; color: var(--muted); font-size: 13px; }
+  .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 5px 8px 5px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 500; }
+  td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .out { color: var(--warn); }
+</style>
+</head>
+<body>
+<header>
+  <h1>AI Agents Lab</h1>
+  <p>One store, three agent frameworks. Every step the agents take is shown as it happens. <a href="/how-it-works">How it works</a></p>
+</header>
+
+<div class="layout">
+  <main class="card">
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" data-tab="support" aria-selected="true">Support chat<small>LangChain · one agent with tools</small></button>
+      <button class="tab" role="tab" data-tab="promo" aria-selected="false">Promo email<small>CrewAI · analyst → copywriter</small></button>
+      <button class="tab" role="tab" data-tab="review" aria-selected="false">Product copy<small>AutoGen · writer ⇄ critic</small></button>
+    </div>
+
+    <section class="panel" id="support">
+      <p>Ask about an order or a product. The agent decides which tools to call and remembers the conversation.</p>
+      <form>
+        <input type="text" name="message" placeholder="Where is my order #1001?" aria-label="Message" required>
+        <button class="go">Send</button>
+        <button class="ghost" type="button" id="new-chat">New chat</button>
+      </form>
+      <div class="log"></div>
+    </section>
+
+    <section class="panel" id="promo" hidden>
+      <p>The analyst picks in-stock products for a tag, then the copywriter turns the findings into an email.</p>
+      <form>
+        <label>Tag or keyword <input name="tag" list="tags" maxlength="40" required></label>
+        <datalist id="tags"></datalist>
+        <label>Tone
+          <select name="tone"><option>friendly</option><option>premium</option><option>playful</option><option>urgent</option></select>
+        </label>
+        <button class="go">Write email</button>
+      </form>
+      <div class="log"></div>
+    </section>
+
+    <section class="panel" id="review" hidden>
+      <p>The writer drafts a description, the critic asks for fixes, and they repeat until the critic approves.</p>
+      <form>
+        <label>Product <select name="title"></select></label>
+        <label>Words <input type="number" name="words" value="60" min="30" max="150"></label>
+        <button class="go">Write copy</button>
+      </form>
+      <div class="log"></div>
+    </section>
+  </main>
+
+  <aside class="card">
+    <h2>Store data</h2>
+    <p id="source">Loading the store…</p>
+    <div class="scroll"><table id="products"><thead><tr><th>SKU</th><th>Product</th><th>Price</th><th>Stock</th></tr></thead><tbody></tbody></table></div>
+    <h2>Orders</h2>
+    <div class="scroll"><table id="orders"><thead><tr><th>#</th><th>Status</th><th>Items</th></tr></thead><tbody></tbody></table></div>
+  </aside>
+</div>
+
+<script>
+const $ = (selector, root = document) => root.querySelector(selector);
+let sessionId = crypto.randomUUID();
+
+function addRow(log, kind, who, text) {
+  const row = document.createElement('div');
+  row.className = 'row ' + kind;
+  if (who) {
+    const label = document.createElement('div');
+    label.className = 'who';
+    label.textContent = who;
+    row.append(label);
+  }
+  const body = document.createElement('div');
+  body.className = 'text';
+  body.textContent = text;
+  row.append(body);
+  log.append(row);
+  row.scrollIntoView({ block: 'nearest' });
+  return row;
+}
+
+function showEvent(log, event) {
+  if (event.type === 'tool_call') addRow(log, 'tool', `${event.who} calls a tool`, `${event.name}(${JSON.stringify(event.args)})`);
+  else if (event.type === 'tool_result') addRow(log, 'tool', `${event.name} returned`, event.text);
+  else if (event.type === 'message') addRow(log, 'step', event.who, event.text);
+  else if (event.type === 'final') addRow(log, 'final', event.note ? `${event.who} · ${event.note}` : event.who, event.text || '(empty answer)');
+  else if (event.type === 'error') addRow(log, 'error', 'Error', event.text);
+}
+
+async function run(panel, url, payload) {
+  const log = $('.log', panel);
+  const button = $('button.go', panel);
+  button.disabled = true;
+  const status = addRow(log, 'status', '', 'Agents are working…');
+  try {
+    const response = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+    if (!response.ok) {
+      const problem = await response.json().catch(() => ({}));
+      throw new Error(typeof problem.detail === 'string' ? problem.detail : `Request failed (${response.status})`);
+    }
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split('\n');
+      buffer = lines.pop();
+      for (const line of lines) if (line.trim()) showEvent(log, JSON.parse(line));
+    }
+  } catch (error) {
+    addRow(log, 'error', 'Error', error.message);
+  } finally {
+    status.remove();
+    button.disabled = false;
+  }
+}
+
+document.querySelectorAll('.tab').forEach(tab => tab.addEventListener('click', () => {
+  document.querySelectorAll('.tab').forEach(other => other.setAttribute('aria-selected', other === tab));
+  document.querySelectorAll('.panel').forEach(panel => panel.hidden = panel.id !== tab.dataset.tab);
+}));
+
+$('#support form').addEventListener('submit', event => {
+  event.preventDefault();
+  const panel = $('#support');
+  const input = event.target.message;
+  const message = input.value.trim();
+  if (!message) return;
+  addRow($('.log', panel), 'user', 'You', message);
+  input.value = '';
+  run(panel, '/api/support', { message, session_id: sessionId });
+});
+
+$('#new-chat').addEventListener('click', () => {
+  sessionId = crypto.randomUUID();
+  $('#support .log').replaceChildren();
+});
+
+$('#promo form').addEventListener('submit', event => {
+  event.preventDefault();
+  const panel = $('#promo');
+  $('.log', panel).replaceChildren();
+  run(panel, '/api/promo', { tag: event.target.tag.value, tone: event.target.tone.value });
+});
+
+$('#review form').addEventListener('submit', event => {
+  event.preventDefault();
+  const panel = $('#review');
+  $('.log', panel).replaceChildren();
+  run(panel, '/api/review', { title: event.target.title.value, words: Number(event.target.words.value) });
+});
+
+function cells(row, values) {
+  for (const [text, className] of values) {
+    const cell = row.insertCell();
+    cell.textContent = text;
+    if (className) cell.className = className;
+  }
+}
+
+fetch('/api/catalog').then(async response => {
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.detail || `Request failed (${response.status})`);
+  $('#source').textContent = `Source: ${data.source}. The agents look this up through their tools.`;
+  for (const product of data.products) {
+    cells($('#products tbody').insertRow(), [
+      [product.sku], [product.title], [`${product.price.toFixed(2)} ${product.currency}`, 'num'],
+      [product.stock > 0 ? product.stock : 'out', product.stock > 0 ? 'num' : 'num out'],
+    ]);
+    $('#review select[name="title"]').add(new Option(product.title));
+  }
+  for (const [id, order] of Object.entries(data.orders)) {
+    cells($('#orders tbody').insertRow(), [[id, 'num'], [order.status], [order.items.join(', ')]]);
+  }
+  for (const tag of data.tags) $('#tags').append(new Option(tag));
+  $('#promo input[name="tag"]').value = data.tags[0] || '';
+}).catch(error => {
+  $('#source').textContent = `Could not load the store: ${error.message}`;
+  $('#source').className = 'out';
+});
+</script>
+</body>
+</html>

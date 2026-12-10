@@ -1,0 +1,25 @@
+# Fly.io: одна машина, которая засыпает без посетителей и просыпается от первого запроса
+# (первый ответ после сна идёт дольше). Ключи и пароль лежат в `fly secrets`, не здесь.
+
+app = "ai-agents-lab"
+primary_region = "fra"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  GEMINI_MODEL = "gemini-3.5-flash-lite"
+  CREWAI_DISABLE_TELEMETRY = "true"
+  OTEL_SDK_DISABLED = "true"
+  CREWAI_TRACING_ENABLED = "false"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "1gb"
